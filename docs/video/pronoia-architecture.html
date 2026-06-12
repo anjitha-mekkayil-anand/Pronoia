@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { width: 1280px; height: 720px; background: #0d1b2a; overflow: hidden;
+         font-family: 'Segoe UI', sans-serif; color: #e0e1dd; padding: 34px 38px; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: 2px; }
+  .sub { color: #7fd8d8; font-size: 16px; margin-top: 4px; }
+  .flow { display: flex; align-items: stretch; gap: 10px; margin-top: 26px; }
+  .col { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+  .arrow { align-self: center; color: #9fb3c8; font-size: 30px; }
+  .box { border: 2px solid #2e4a66; border-radius: 12px; padding: 12px 14px; background: #13293d; }
+  .box h3 { font-size: 15px; color: #7fd8d8; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .box p { font-size: 13.5px; color: #c5d1de; line-height: 1.45; }
+  .ms { border-color: #7fd8d8; }
+  .ms h3 .badge { background: #7fd8d8; color: #0d1b2a; border-radius: 4px; font-size: 10px;
+                  padding: 1px 6px; margin-left: 6px; vertical-align: middle; }
+  .agent { border: 1.5px solid #41617f; border-radius: 8px; padding: 8px 10px; margin-top: 8px;
+           font-size: 13.5px; background: #0f2236; }
+  .agent b { color: #e0e1dd; } .agent span { color: #9fb3c8; font-size: 12px; }
+  .gate { border: 2px solid #f4a259; background: #2a1f12; }
+  .gate h3 { color: #f4a259; }
+  .footer { position: absolute; bottom: 26px; left: 38px; right: 38px; display: flex;
+            justify-content: space-between; color: #9fb3c8; font-size: 14px; }
+</style>
+</head>
+<body>
+  <h1>PRONOIA — ARCHITECTURE</h1>
+  <div class="sub">Predictive maintenance · two-agent reasoning · all data simulated</div>
+
+  <div class="flow">
+    <div class="col">
+      <div class="box">
+        <h3>Simulated Fleet</h3>
+        <p>3 machines (pump, compressor, motor) · 9 sensor streams · 4 fault scenarios — config, not code. Gaussian baseline + drift overlays → SQLite.</p>
+      </div>
+      <div class="box ms">
+        <h3>Foundry IQ <span class="badge">AZURE AI SEARCH</span></h3>
+        <p>Index <b>pronoia-maintenance-kb</b> — 6 synthetic procedure docs. Cited retrieval; <b>urgency calibrated by the manual's own guide</b>. Fail-open.</p>
+      </div>
+    </div>
+    <div class="arrow">➜</div>
+    <div class="col">
+      <div class="box">
+        <h3>Deterministic Pre-filter</h3>
+        <p><b>Change detector</b> on every tick: Breach + in-range <b>Drift</b> (the predictive catch). <b>The LLM never runs on healthy data.</b></p>
+      </div>
+      <div class="box ms">
+        <h3>MCP Server <span class="badge">MODEL CONTEXT PROTOCOL</span></h3>
+        <p>5 tools (stdio): 4 reads + flag/recommend writes. <b>No shutdown, acknowledge, or set-threshold tool exists.</b></p>
+      </div>
+    </div>
+    <div class="arrow">➜</div>
+    <div class="col" style="flex:1.1">
+      <div class="box ms" style="height:100%">
+        <h3>Two-Agent Reasoning <span class="badge">MICROSOFT FOUNDRY</span></h3>
+        <p style="font-size:12.5px;color:#9fb3c8;">Azure AI Foundry · Mistral-small via SDK · per-agent tool subsets</p>
+        <div class="agent"><b>1 · Diagnostician</b><br/><span>Hop 1 — reads trends, flags the fault with severity</span></div>
+        <div class="agent"><b>2 · Maintenance Planner</b><br/><span>Hop 2 — prescribes from cited procedures; skipped when healthy</span></div>
+      </div>
+    </div>
+    <div class="arrow">➜</div>
+    <div class="col">
+      <div class="box">
+        <h3>Review Queue</h3>
+        <p><b>SQLite</b> — every flag + recommendation persisted with reasoning and timestamps. The queue is the audit log.</p>
+      </div>
+      <div class="box gate">
+        <h3>⛩ Human Gate</h3>
+        <p>The operator approves or rejects in the <b>Blazor dashboard</b> (live sensors + drift sparklines). Agents observe and recommend — <b>people act</b>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>.NET 10 · Microsoft Foundry · Foundry IQ (Azure AI Search) · Model Context Protocol · Blazor Server · SQLite</span>
+    <span>PRONOIA</span>
+  </div>
+</body>
+</html>

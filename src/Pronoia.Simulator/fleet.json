@@ -1,0 +1,69 @@
+{
+  "machines": [
+    {
+      "machineId": "PUMP-01",
+      "machineType": "Centrifugal Pump",
+      "sensors": [
+        { "type": "Temperature", "unit": "°C",  "baseline": 65,  "normalRange": [55, 75] },
+        { "type": "Vibration",   "unit": "mm/s", "baseline": 2.1, "normalRange": [1.0, 3.5] },
+        { "type": "Current",     "unit": "A",    "baseline": 14,  "normalRange": [12, 16] }
+      ]
+    },
+    {
+      "machineId": "COMPRESSOR-01",
+      "machineType": "Air Compressor",
+      "sensors": [
+        { "type": "Temperature", "unit": "°C",  "baseline": 80,  "normalRange": [70, 95] },
+        { "type": "Vibration",   "unit": "mm/s", "baseline": 3.2, "normalRange": [2.0, 5.0] },
+        { "type": "Current",     "unit": "A",    "baseline": 22,  "normalRange": [18, 26] }
+      ]
+    },
+    {
+      "machineId": "MOTOR-01",
+      "machineType": "Electric Motor",
+      "sensors": [
+        { "type": "Temperature", "unit": "°C",  "baseline": 55,  "normalRange": [45, 70] },
+        { "type": "Vibration",   "unit": "mm/s", "baseline": 1.8, "normalRange": [1.0, 3.0] },
+        { "type": "Current",     "unit": "A",    "baseline": 8,   "normalRange": [6, 11] }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "bearing-wear",
+      "machineId": "PUMP-01",
+      "profile": "Vibration drifts +60% over 30 readings; Temperature follows +15%; Current stable",
+      "effects": [
+        { "type": "Vibration",   "changePercent": 0.60, "overReadings": 30 },
+        { "type": "Temperature", "changePercent": 0.15, "overReadings": 30 }
+      ]
+    },
+    {
+      "name": "cooling-loss",
+      "machineId": "PUMP-01",
+      "profile": "Temperature ramps +40% over 15 readings; Vibration stable; Current rises slightly",
+      "effects": [
+        { "type": "Temperature", "changePercent": 0.40, "overReadings": 15 },
+        { "type": "Current",     "changePercent": 0.08, "overReadings": 15 }
+      ]
+    },
+    {
+      "name": "seal-wear",
+      "machineId": "COMPRESSOR-01",
+      "profile": "Vibration and Temperature both drift +25% over 20 readings — seal degradation pattern",
+      "effects": [
+        { "type": "Vibration",   "changePercent": 0.25, "overReadings": 20 },
+        { "type": "Temperature", "changePercent": 0.25, "overReadings": 20 }
+      ]
+    },
+    {
+      "name": "insulation-fault",
+      "machineId": "MOTOR-01",
+      "profile": "Current drifts +30% over 15 readings; Temperature follows — insulation degradation",
+      "effects": [
+        { "type": "Current",     "changePercent": 0.30, "overReadings": 15 },
+        { "type": "Temperature", "changePercent": 0.20, "overReadings": 15 }
+      ]
+    }
+  ]
+}

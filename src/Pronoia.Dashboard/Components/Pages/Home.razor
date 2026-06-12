@@ -1,0 +1,270 @@
+@page "/"
+@rendermode InteractiveServer
+@using Pronoia.Core
+@using Pronoia.Core.Configuration
+@using Pronoia.Data
+@using Pronoia.Detection
+@inject IReadingStore ReadingStore
+@inject IReviewQueue ReviewQueue
+@inject FleetConfig Fleet
+@inject ChangeDetector Detector
+@implements IAsyncDisposable
+
+<PageTitle>Pronoia — Fleet Monitor</PageTitle>
+
+<div class="container-fluid px-4 py-3">
+
+    <div class="d-flex align-items-center mb-4">
+        <h1 class="me-3 mb-0" style="font-size:1.6rem;font-weight:700;letter-spacing:.5px;">Pronoia</h1>
+        <span class="badge bg-secondary" style="font-size:.75rem;font-weight:400;">Fleet Monitor</span>
+        <span class="ms-auto text-muted small">Last updated: @_lastRefresh.ToLocalTime().ToString("HH:mm:ss")</span>
+    </div>
+
+    <!-- ── Live Sensor Feed ─────────────────────────────────────── -->
+    <h5 class="text-uppercase text-muted mb-3" style="font-size:.75rem;letter-spacing:1.5px;">Live Sensor Feed</h5>
+
+    @foreach (var machine in Fleet.Machines)
+    {
+        <div class="card mb-3 border-0 shadow-sm">
+            <div class="card-header bg-dark text-white d-flex align-items-center py-2">
+                <span class="fw-semibold me-2">@machine.MachineId</span>
+                <span class="text-muted small">@machine.MachineType</span>
+                @if (_assessments.TryGetValue(machine.MachineId, out var assessment))
+                {
+                    <span class="ms-auto badge @BadgeClass(assessment.HighestSeverity.ToString())">@assessment.HighestSeverity</span>
+                }
+            </div>
+            <div class="card-body py-2">
+                <div class="row g-3">
+                    @foreach (var sensor in machine.Sensors)
+                    {
+                        var key = (machine.MachineId, sensor.Type);
+                        var reading = _readings.GetValueOrDefault(key);
+                        var sensorAssessment = _assessments.TryGetValue(machine.MachineId, out var ma)
+                            ? ma.Sensors.FirstOrDefault(s => s.SensorType == sensor.Type)
+                            : null;
+
+                        <div class="col-md-4">
+                            <div class="p-3 rounded" style="background:#f8f9fa;">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="text-muted small text-uppercase" style="letter-spacing:.8px;">@sensor.Type</span>
+                                    @if (sensorAssessment is not null)
+                                    {
+                                        <span class="badge @BadgeClass(sensorAssessment.Kind.ToString())">@sensorAssessment.Kind</span>
+                                    }
+                                </div>
+                                <div style="font-size:2rem;font-weight:700;line-height:1;">
+                                    @(reading is not null ? $"{reading.Value:F1}" : "—")
+                                    <span class="text-muted" style="font-size:.9rem;font-weight:400;">@sensor.Unit</span>
+                                </div>
+                                @if (_history.TryGetValue(key, out var hist) && hist.Count > 1)
+                                {
+                                    var sparkColor = sensorAssessment?.Kind switch
+                                    {
+                                        TriggerKind.Breach => "#dc3545",
+                                        TriggerKind.Drift => "#f4a259",
+                                        _ => "#1b9e9e"
+                                    };
+                                    <svg width="100%" height="28" viewBox="0 0 100 28" preserveAspectRatio="none" style="margin-top:6px;display:block;">
+                                        <polyline points="@SparklinePoints(hist)" fill="none" stroke="@sparkColor"
+                                                  stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                                    </svg>
+                                }
+                                <div class="text-muted" style="font-size:.75rem;margin-top:4px;">
+                                    baseline @sensor.Baseline @sensor.Unit · range [@sensor.Min–@sensor.Max]
+                                </div>
+                                @if (sensorAssessment is not null && sensorAssessment.Kind != TriggerKind.Normal)
+                                {
+                                    <div class="mt-1 small" style="color:#856404;">@sensorAssessment.Detail</div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- ── Approval Queue ──────────────────────────────────────── -->
+    <div class="d-flex align-items-center mt-4 mb-3">
+        <h5 class="text-uppercase text-muted mb-0" style="font-size:.75rem;letter-spacing:1.5px;">Approval Queue</h5>
+        @if (_pending.Count > 0)
+        {
+            <span class="ms-2 badge bg-warning text-dark">@_pending.Count pending</span>
+        }
+    </div>
+
+    @if (_pending.Count == 0)
+    {
+        <div class="alert alert-success border-0">No pending reviews. All clear.</div>
+    }
+    else
+    {
+        @foreach (var item in _pending)
+        {
+            <div class="card mb-3 border-0 shadow-sm">
+                <div class="card-header d-flex align-items-center py-2 @QueueHeaderClass(item.Severity)">
+                    <span class="fw-semibold me-2">@item.MachineId</span>
+                    <span class="badge @BadgeClass(item.Severity)">@item.Severity</span>
+                    <span class="ms-auto text-muted small">Flagged @item.FlaggedAt.ToLocalTime().ToString("HH:mm:ss dd MMM")</span>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2" style="font-size:.9rem;">@item.Reason</p>
+
+                    @if (!string.IsNullOrEmpty(item.RecommendedAction))
+                    {
+                        <div class="alert alert-info py-2 mb-3" style="font-size:.85rem;">
+                            <strong>Recommended:</strong> @item.RecommendedAction
+                            @if (!string.IsNullOrEmpty(item.Urgency))
+                            {
+                                <span class="ms-2 badge bg-info text-dark">@item.Urgency</span>
+                            }
+                            @if (item.RecommendedAction.Contains("(Source:"))
+                            {
+                                <span class="ms-2 badge" style="background:#1b9e9e;" title="Prescription grounded in cited maintenance procedures via Foundry IQ (Azure AI Search)">Grounded · Foundry IQ</span>
+                            }
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Notes (optional)</label>
+                        <textarea class="form-control form-control-sm" rows="2"
+                                  placeholder="Add context for this decision..."
+                                  @bind="_notes[item.Id]"></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-success btn-sm" @onclick='() => DecideAsync(item.Id, "approved")'>Approve</button>
+                        <button class="btn btn-danger btn-sm" @onclick='() => DecideAsync(item.Id, "rejected")'>Reject</button>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+
+    <!-- ── Recently Resolved ─────────────────────────────────── -->
+    @if (_resolved.Count > 0)
+    {
+        <h5 class="text-uppercase text-muted mt-4 mb-3" style="font-size:.75rem;letter-spacing:1.5px;">Recently Resolved</h5>
+        <table class="table table-sm table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Machine</th><th>Severity</th><th>Decision</th><th>Notes</th><th>Decided</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in _resolved)
+                {
+                    <tr>
+                        <td>@item.MachineId</td>
+                        <td><span class="badge @BadgeClass(item.Severity)">@item.Severity</span></td>
+                        <td><span class="badge @(item.Status == "approved" ? "bg-success" : "bg-danger")">@item.Status</span></td>
+                        <td class="text-muted small">@item.Notes</td>
+                        <td class="text-muted small">@item.DecidedAt?.ToLocalTime().ToString("HH:mm dd MMM")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+</div>
+
+@code {
+    private Dictionary<(string, SensorType), Reading> _readings = [];
+    private Dictionary<(string, SensorType), IReadOnlyList<Reading>> _history = [];
+    private Dictionary<string, MachineAssessment> _assessments = [];
+    private List<ReviewItem> _pending = [];
+    private List<ReviewItem> _resolved = [];
+    private Dictionary<long, string> _notes = [];
+    private DateTimeOffset _lastRefresh = DateTimeOffset.UtcNow;
+    private PeriodicTimer? _timer;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await RefreshAsync();
+        _timer = new PeriodicTimer(TimeSpan.FromSeconds(3));
+        _ = RunTimerAsync();
+    }
+
+    private async Task RunTimerAsync()
+    {
+        while (_timer is not null && await _timer.WaitForNextTickAsync())
+        {
+            await RefreshAsync();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task RefreshAsync()
+    {
+        foreach (var machine in Fleet.Machines)
+        {
+            foreach (var sensor in machine.Sensors)
+            {
+                var recent = await ReadingStore.GetRecentAsync(machine.MachineId, sensor.Type, 20);
+                if (recent.Count > 0)
+                {
+                    _readings[(machine.MachineId, sensor.Type)] = recent[0];
+                    _history[(machine.MachineId, sensor.Type)] = recent;
+                }
+            }
+            try { _assessments[machine.MachineId] = await Detector.AssessAsync(machine.MachineId); }
+            catch { /* no data yet */ }
+        }
+
+        var all = await ReviewQueue.GetRecentAsync(50);
+        _pending = [.. all.Where(r => r.Status == "pending")];
+        _resolved = [.. all.Where(r => r.Status != "pending").Take(10)];
+
+        foreach (var item in _pending)
+            _notes.TryAdd(item.Id, string.Empty);
+
+        _lastRefresh = DateTimeOffset.UtcNow;
+    }
+
+    private async Task DecideAsync(long id, string decision)
+    {
+        var notes = _notes.GetValueOrDefault(id);
+        await ReviewQueue.UpdateDecisionAsync(id, decision, string.IsNullOrWhiteSpace(notes) ? null : notes);
+        await RefreshAsync();
+    }
+
+    /// <summary>Newest-first readings → oldest-first SVG polyline points in a 100×28 viewBox.</summary>
+    private static string SparklinePoints(IReadOnlyList<Reading> history)
+    {
+        var values = history.Reverse().Select(r => r.Value).ToList();
+        var min = values.Min();
+        var max = values.Max();
+        var range = max - min < 1e-9 ? 1 : max - min;
+
+        return string.Join(" ", values.Select((v, i) =>
+        {
+            var x = values.Count == 1 ? 0 : (double)i / (values.Count - 1) * 100;
+            var y = 26 - ((v - min) / range * 24);
+            return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{x:0.#},{y:0.#}");
+        }));
+    }
+
+    private static string BadgeClass(string severity) => severity switch
+    {
+        "Breach" or "breach" => "bg-danger",
+        "Drift"  or "drift"  => "bg-warning text-dark",
+        "approved"           => "bg-success",
+        "rejected"           => "bg-danger",
+        _                    => "bg-secondary"
+    };
+
+    private static string QueueHeaderClass(string severity) => severity switch
+    {
+        "Breach" => "bg-danger bg-opacity-10",
+        "Drift"  => "bg-warning bg-opacity-10",
+        _        => ""
+    };
+
+    public async ValueTask DisposeAsync()
+    {
+        _timer?.Dispose();
+        _timer = null;
+        await Task.CompletedTask;
+    }
+}

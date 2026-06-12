@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Pronoia.Agent/Pronoia.Agent.csproj" />
+    <Project Path="src/Pronoia.Core/Pronoia.Core.csproj" />
+    <Project Path="src/Pronoia.Dashboard/Pronoia.Dashboard.csproj" />
+    <Project Path="src/Pronoia.Data/Pronoia.Data.csproj" />
+    <Project Path="src/Pronoia.Detection/Pronoia.Detection.csproj" />
+    <Project Path="src/Pronoia.Simulator/Pronoia.Simulator.csproj" />
+    <Project Path="src/Pronoia.Mcp/Pronoia.Mcp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Pronoia.Tests/Pronoia.Tests.csproj" />
+  </Folder>
+</Solution>

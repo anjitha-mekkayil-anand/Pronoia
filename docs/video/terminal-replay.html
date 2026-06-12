@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { width: 1280px; height: 720px; background: #0d1b2a; overflow: hidden;
+         font-family: 'Cascadia Mono', Consolas, monospace; }
+  #term { padding: 34px 40px 0 40px; font-size: 17.5px; line-height: 1.5;
+          color: #e0e1dd; white-space: pre-wrap; height: 640px; overflow: hidden; }
+  .p  { color: #9fb3c8; } .c { color: #e0e1dd; }
+  .g  { color: #4ade80; } .y { color: #facc15; } .r { color: #f87171; }
+  .t  { color: #67e8f9; } .dy { color: #f4a259; } .w { color: #fff; font-weight: 600; }
+  #cursor { display: inline-block; width: 9px; height: 19px; background: #e0e1dd;
+            vertical-align: text-bottom; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  #caption { position: fixed; left: 0; right: 0; bottom: 0; height: 56px;
+             background: rgba(13,27,42,.92); border-top: 1px solid #2e4a66;
+             display: flex; align-items: center; justify-content: center;
+             font-family: 'Segoe UI', sans-serif; font-size: 21px; color: #7fd8d8;
+             padding: 0 40px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="term"></div><span id="cursor"></span>
+<div id="caption"></div>
+<script>
+const term = document.getElementById('term');
+const cap = document.getElementById('caption');
+const steps = [
+  [600,  "<span class='p'>C:\\Pronoia&gt; </span>", "A deterministic change-detector watches every tick — the AI only wakes when something drifts"],
+  [400,  "<span class='c'>dotnet run --project src/Pronoia.Runner -- PUMP-01</span>\n", null],
+  [900,  "<span class='g'>[Foundry IQ] grounded: index 'pronoia-maintenance-kb'</span>\n\n", null],
+  [600,  "Analysing machine 'PUMP-01'...\n\n", null],
+  [800,  "<span class='t'>[Diagnostician]</span> Hop 1 — diagnosing 'PUMP-01'...\n", "Vibration is drifting on PUMP-01 — the Diagnostician reads the trend, not just a threshold"],
+  [4600, "<span class='t'>[Diagnostician]</span> <span class='y'>verdict: severity=Drift, flagged=True</span>\n", null],
+  [1800, "<span class='t'>[Planner]</span>       Hop 2 — prescribing from diagnosis + grounded procedures...\n", "The Maintenance Planner prescribes from cited procedures — retrieved via Foundry IQ"],
+  [4600, "<span class='t'>[Planner]</span>       <span class='dy'>prescription recorded: urgency=Within24h</span>\n\n", null],
+  [1400, "<span class='w'>Machine:   PUMP-01</span>\n", null],
+  [300,  "Severity:  <span class='y'>Drift</span>   Flagged: True\n\n", null],
+  [700,  "<span class='w'>--- Step 1: Diagnosis ---</span>\nVibration shows a sustained drift of <span class='y'>+57.0%</span> from baseline (2.1 → 3.30 mm/s).\nCurrent stable — <span class='w'>matches the symptom signature of bearing wear</span>.\nAt this rate, vibration breaches the normal range in ~24 hours.\n\n", "The diagnosis matches the knowledge base's symptom signature for bearing wear"],
+  [5200, "<span class='w'>--- Step 2: Recommended Action ---</span>\nAction:   Schedule bearing inspection and replacement — vibration trending\n          toward breach within 24 hours. Check lubrication first, then listen\n          at the bearing housing with a stethoscope or ultrasonic probe.\n          <span class='g'>(Source: Pump Maintenance Manual v2.3 §4.1)</span>\nUrgency:  <span class='dy'>Within24h</span>\n", "Cited from the manual — and the urgency is calibrated by the manual's own guide"],
+  [6200, "", null]
+];
+let i = 0;
+function run() {
+  if (i >= steps.length) { document.title = "REPLAY-DONE"; return; }
+  const [delay, html, caption] = steps[i++];
+  setTimeout(() => {
+    term.insertAdjacentHTML('beforeend', html);
+    if (caption !== null) cap.textContent = caption;
+    run();
+  }, delay);
+}
+run();
+</script>
+</body>
+</html>

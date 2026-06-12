@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Pronoia concept 2: Shield Trend — protection through prediction; solid past, dotted future -->
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#13293d"/>
+      <stop offset="1" stop-color="#006494" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="#0d1b2a"/>
+  <!-- shield -->
+  <path d="M256 56 L424 116 V268 C424 366 350 430 256 462 C162 430 88 366 88 268 V116 Z"
+        fill="url(#bg2)" stroke="#7fd8d8" stroke-width="16" stroke-linejoin="round"/>
+  <!-- observed trend (solid) -->
+  <polyline points="148,330 192,306 222,318 262,268"
+            fill="none" stroke="#7fd8d8" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- predicted trend (dotted) with marker at the prediction point -->
+  <polyline points="262,268 302,228 342,186"
+            fill="none" stroke="#f4a259" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"
+            stroke-dasharray="2 38"/>
+  <circle cx="262" cy="268" r="18" fill="#f4a259"/>
+</svg>

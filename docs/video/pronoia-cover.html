@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; }
+  body { width: 1280px; height: 720px; background: #0d1b2a; overflow: hidden;
+         font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+         display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .icon { margin-bottom: 28px; }
+  h1 { color: #e0e1dd; font-size: 84px; font-weight: 600; letter-spacing: 14px; }
+  .tag { color: #7fd8d8; font-size: 30px; font-style: italic; letter-spacing: 1.5px; margin-top: 14px; }
+  .chips { position: absolute; bottom: 44px; display: flex; gap: 14px; }
+  .chip { color: #9fb3c8; border: 1px solid #2e4a66; border-radius: 999px;
+          padding: 8px 22px; font-size: 19px; letter-spacing: .5px; }
+  .chip.amber { color: #f4a259; border-color: #f4a259; }
+</style>
+</head>
+<body>
+  <svg class="icon" viewBox="40 130 432 252" width="340" height="198">
+    <path d="M64 256 C140 150 372 150 448 256 C372 362 140 362 64 256 Z"
+          fill="none" stroke="#7fd8d8" stroke-width="16" stroke-linejoin="round"/>
+    <circle cx="256" cy="256" r="86" fill="#13293d" stroke="#f4a259" stroke-width="12"/>
+    <polyline points="186,256 218,256 234,256 248,210 262,290 276,240 290,256 326,256"
+              fill="none" stroke="#f4a259" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <h1>PRONOIA</h1>
+  <div class="tag">Foresight where the fear used to be.</div>
+  <div class="chips">
+    <span class="chip">Two-Agent Pipeline</span>
+    <span class="chip">Microsoft Foundry</span>
+    <span class="chip">Foundry IQ · cited</span>
+    <span class="chip amber">Human Approval Queue</span>
+  </div>
+</body>
+</html>

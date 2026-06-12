@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 280" width="1000" height="280">
+  <!-- Pronoia wordmark — self-contained banner, works on light and dark backgrounds -->
+  <rect width="1000" height="280" rx="48" fill="#0d1b2a"/>
+
+  <!-- eye icon -->
+  <g transform="translate(48,38) scale(0.4)">
+    <path d="M64 256 C140 150 372 150 448 256 C372 362 140 362 64 256 Z"
+          fill="none" stroke="#7fd8d8" stroke-width="16" stroke-linejoin="round"/>
+    <circle cx="256" cy="256" r="86" fill="#13293d" stroke="#f4a259" stroke-width="12"/>
+    <polyline points="186,256 218,256 234,256 248,210 262,290 276,240 290,256 326,256"
+              fill="none" stroke="#f4a259" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- name -->
+  <text x="300" y="150" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+        font-size="92" font-weight="600" letter-spacing="14" fill="#e0e1dd">PRONOIA</text>
+  <!-- tagline -->
+  <text x="304" y="205" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+        font-size="30" font-style="italic" letter-spacing="2" fill="#7fd8d8">Foresight where the fear used to be.</text>
+</svg>
