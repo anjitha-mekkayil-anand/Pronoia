@@ -305,3 +305,9 @@ dotnet test
 </p>
 <p align="center"><i>Pronoia watches machines. Mathesis grows people.<br/>
 Same engine, same conviction: AI should reason, cite, and recommend — humans act.</i></p>
+
+## Design decisions
+
+- **Deterministic detection, LLM reasoning.** Sensor anomaly detection is conventional code — thresholds and signal logic that are testable and repeatable. The LLM enters only where it adds value: causal reasoning over the anomaly and explaining it to a human. AI is not used where determinism is cheaper and safer.
+- **Human-in-the-loop by design.** The pipeline ends in a notification and a recommendation, never an autonomous action on the fleet. Twenty years of building monitoring systems (PIC factory sensors → PRUSS/ACM paper → this) converge on the same shape: sense the anomaly, reason about it, notify a human.
+- **Two-agent split over one omniscient agent.** Separating analysis from reasoning keeps each prompt small, testable, and independently improvable — the same argument as single-responsibility in code.
